@@ -113,7 +113,7 @@ import UploadcareImage from '@uploadcare/nextjs-loader';
   height="300"
 />
 ```
-The `UploadcareImage` component supports the same parameters as the Next `Image` component.
+The `UploadcareImage` component supports the same parameters as the Next `Image` component. It works in both Server and Client Components.
 
 **Option 2**. Pass `uploadcareLoader` to the `Image` component:
 
@@ -130,6 +130,8 @@ import { uploadcareLoader } from '@uploadcare/nextjs-loader';
   loader={uploadcareLoader}
 />
 ```
+
+If you use the App Router, do this in a Client Component (`'use client'`), because Next.js can't pass functions like `loader` from Server Components. In Server Components, use Option 1 or Option 3.
 
 **Option 3 (Next.js v13+ only)**. Use the [`loaderFile` setting][loader-file] to enable Uploadcare image loader for all images by default.
 
