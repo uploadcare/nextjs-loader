@@ -71,7 +71,7 @@ export function uploadcareLoader({
 
   // Some extensions are not processed by Uploadcare, e.g. SVG.
   if (NOT_PROCESSED_EXTENSIONS.includes(extension)) {
-    return isImageOnCdn ? src : `${basePath}${src}`;
+    return isImageRelative ? `${basePath}${src}` : src;
   }
 
   // Demo: https://ucarecdn.com/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/format/auto/-/resize/300x/vercel.png

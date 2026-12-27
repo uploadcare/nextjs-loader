@@ -165,6 +165,21 @@ describe('uploadcareLoader', () => {
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
   });
 
+  test('The loader adds the base URL to relative SVG and GIF only', () => {
+    addEnvVar('NODE_ENV', 'production');
+    addEnvVar('NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL', 'https://app.example.com');
+
+    const remote = 'https://example.com/image.svg';
+
+    expect(uploadcareLoader({ src: remote, width: 500 })).toBe(remote);
+    expect(uploadcareLoader({ src: '/image.svg', width: 500 })).toBe(
+      'https://app.example.com/image.svg'
+    );
+
+    removeEnvVar('NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL');
+    removeEnvVar('NODE_ENV');
+  });
+
   test("The loader doesn't process SVG and GIF (relative url)", () => {
     const src = '/image.svg';
 
