@@ -1,6 +1,7 @@
 import {
   MAX_OUTPUT_IMAGE_DIMENSION,
-  MAX_OUTPUT_JPEG_IMAGE_DIMENSION
+  MAX_OUTPUT_JPEG_IMAGE_DIMENSION,
+  PROJECT_CDN_DOMAIN
 } from './constants';
 
 /**
@@ -57,7 +58,9 @@ export function getExtension(filename: string): string {
 }
 
 export function getFilename(url: string): string {
-  return url.substring(1 + url.lastIndexOf('/'));
+  // The query may have slashes too, e.g. in the token of a signed URL.
+  const [path] = url.split('?');
+  return url.substring(1 + path.lastIndexOf('/'));
 }
 
 export function trimTrailingSlash(url: string): string {
@@ -125,7 +128,10 @@ export function isCdnUrl(url: string, cdnDomain: string): boolean {
   if (isRelativeUrl(url)) {
     return false;
   }
-  return new URL(url).hostname === cdnDomain.trim();
+  const { hostname } = new URL(url);
+  return (
+    hostname === cdnDomain.trim() || hostname.endsWith(`.${PROJECT_CDN_DOMAIN}`)
+  );
 }
 
 export function isProduction(): boolean {

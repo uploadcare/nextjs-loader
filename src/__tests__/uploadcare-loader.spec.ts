@@ -237,6 +237,42 @@ describe('uploadcareLoader', () => {
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_CUSTOM_CDN_DOMAIN');
   });
 
+  test('The loader processes images hosted on a project subdomain properly', () => {
+    const src =
+      'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/vercel.png';
+
+    const result = uploadcareLoader({
+      src,
+      width: 500,
+      quality: 80
+    });
+
+    expect(result).toBe(
+      'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/normal/vercel.png'
+    );
+  });
+
+  test('The loader keeps the token of a signed URL intact', () => {
+    const file =
+      'https://1s4oyld5dc.s.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/';
+    const operations =
+      '-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/normal/';
+    const token =
+      '?token=exp=1798675200~acl=/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/*~hmac=0a1b2c';
+
+    expect(
+      uploadcareLoader({ src: `${file}${token}`, width: 500, quality: 80 })
+    ).toBe(`${file}${operations}${token}`);
+
+    expect(
+      uploadcareLoader({
+        src: `${file}vercel.png${token}`,
+        width: 500,
+        quality: 80
+      })
+    ).toBe(`${file}${operations}vercel.png${token}`);
+  });
+
   test('The loader sets max resolution for different formats properly', () => {
     addEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY', 'test-public-key');
 

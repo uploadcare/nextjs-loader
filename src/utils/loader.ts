@@ -100,7 +100,7 @@ export function uploadcareLoader({
   const apiParamsString = '/-/' + params.join('/-/') + '/';
 
   if (isImageOnCdn) {
-    const withoutFilename = src.slice(0, src.lastIndexOf('/'));
+    const withoutFilename = src.slice(0, -filename.length - 1);
     return `${withoutFilename}${apiParamsString}${filename}`;
   }
 

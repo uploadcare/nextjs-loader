@@ -84,7 +84,7 @@ Below are optional parameters which you may not need:
 #.env
 # A comma-separated list of transformation parameters. Default: format/auto, stretch/off, progressive/yes
 NEXT_PUBLIC_UPLOADCARE_TRANSFORMATION_PARAMETERS="format/auto, stretch/off, progressive/yes"
-# Uploadcare CDN domain. Default: ucarecdn.com
+# Your custom CDN domain, if you have one. Default: ucarecdn.com
 NEXT_PUBLIC_UPLOADCARE_CUSTOM_CDN_DOMAIN="cdn.example.com"
 ```
 
@@ -99,6 +99,8 @@ NEXT_PUBLIC_UPLOADCARE_TRANSFORMATION_PARAMETERS="format/auto, quality/smart_ret
 
 The default image transformation parameters are `format/auto, stretch/off, progressive/yes`. 
 If `quality` isn't explicitly specified, the plugin will use `quality/smart` by default.
+
+Images on your [project's subdomain][docs-cdn-domains], such as `https://1s4oyld5dc.ucarecd.net/:uuid/`, need no configuration. The loader recognizes every `*.ucarecd.net` domain and gets such images directly from the CDN, without the proxy.
 
 ## Usage
 
@@ -294,6 +296,8 @@ import staticImage from 'image.jpg'
   - 81-88 - better
   - 89-100 - best
 
+- If you use [signed URLs][docs-signed-urls], the token's ACL has to cover transformed images, e.g. `/:uuid/*`. The loader adds image operations to the path, so the CDN rejects tokens issued for the original file only.
+
 ## Known Issues
 
 **Issue 1:** Console warning like this:
@@ -315,5 +319,7 @@ Next checks whether the image url which loader generates has the exact value whi
 [demo-link]: https://uploadcare-nextjs-loader.netlify.app/
 [uploadcare-transformation-image-compression-docs]: https://uploadcare.com/docs/transformations/image/compression/?utm_source=github&utm_campaign=nextjs-loader
 [docs-custom-proxy-endpoint]: https://uploadcare.com/docs/delivery/proxy/#usage-endpoint
+[docs-cdn-domains]: https://uploadcare.com/docs/delivery/cdn/
+[docs-signed-urls]: https://uploadcare.com/docs/security/secure-delivery/
 [last-next-12-release]: https://github.com/uploadcare/nextjs-loader/tree/v0.4.0
 [loader-file]: https://nextjs.org/docs/api-reference/next/image#loader-configuration
