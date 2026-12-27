@@ -273,6 +273,33 @@ describe('uploadcareLoader', () => {
     ).toBe(`${file}${operations}vercel.png${token}`);
   });
 
+  test('The loader uses the custom proxy domain', () => {
+    const src = 'https://example.com/image.jpg';
+    const path =
+      '/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/normal/https://example.com/image.jpg';
+
+    // A full domain is used as is.
+
+    addEnvVar(
+      'NEXT_PUBLIC_UPLOADCARE_CUSTOM_PROXY_DOMAIN',
+      'proxy.example.com'
+    );
+
+    expect(uploadcareLoader({ src, width: 500, quality: 80 })).toBe(
+      `https://proxy.example.com${path}`
+    );
+
+    // A bare name is a subdomain of ucr.io.
+
+    addEnvVar('NEXT_PUBLIC_UPLOADCARE_CUSTOM_PROXY_DOMAIN', 'my-proxy');
+
+    expect(uploadcareLoader({ src, width: 500, quality: 80 })).toBe(
+      `https://my-proxy.ucr.io${path}`
+    );
+
+    removeEnvVar('NEXT_PUBLIC_UPLOADCARE_CUSTOM_PROXY_DOMAIN');
+  });
+
   test('The loader sets max resolution for different formats properly', () => {
     addEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY', 'test-public-key');
 

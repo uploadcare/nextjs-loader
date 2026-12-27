@@ -7,6 +7,7 @@ import {
 } from './constants';
 import {
   convertToUploadcareQualityString,
+  generateCustomProxyEndpoint,
   generateDefaultProxyEndpoint,
   getExtension,
   getFilename,
@@ -35,7 +36,7 @@ export function uploadcareLoader({
   const customProxyDomain =
     process.env.NEXT_PUBLIC_UPLOADCARE_CUSTOM_PROXY_DOMAIN || null;
   const customProxyEndpoint = customProxyDomain
-    ? generateDefaultProxyEndpoint(customProxyDomain)
+    ? generateCustomProxyEndpoint(customProxyDomain)
     : null;
   const proxyEndpoint =
     customProxyEndpoint || generateDefaultProxyEndpoint(publicKey);

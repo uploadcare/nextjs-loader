@@ -113,7 +113,10 @@ export function generateDefaultProxyEndpoint(publicKey: string | null): string {
 }
 
 export function generateCustomProxyEndpoint(customProxyDomain: string): string {
-  return `https://${customProxyDomain}`;
+  // v1.0.0 always added `.ucr.io`, so a bare name has to keep working.
+  return customProxyDomain.includes('.')
+    ? `https://${customProxyDomain}`
+    : generateDefaultProxyEndpoint(customProxyDomain);
 }
 
 function isProtocolRelativeUrl(url: string): boolean {
