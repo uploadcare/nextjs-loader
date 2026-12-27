@@ -11,12 +11,17 @@ jobs:
       - uses: actions/checkout@v2
       - uses: actions/setup-node@v2
         with:
-          node-version: '16'
+          node-version: '24'
       - name: Install dependencies
         working-directory: ./
-        run: yarn install --frozen-lockfile
+        run: npm ci
       - name: Run tests
-        run: yarn test
+        run: npm test
       - name: Run lint
-        run: yarn lint
+        run: npm run lint
+      - name: Build the package and the demo
+        run: |
+          npm run build
+          npm --prefix example ci
+          npm --prefix example run build
 

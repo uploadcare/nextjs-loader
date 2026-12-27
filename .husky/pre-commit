@@ -1,4 +1,4 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-yarn format && yarn lint --max-warnings=0
+npm run format && npm run lint -- --max-warnings=0

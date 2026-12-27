@@ -37,7 +37,7 @@ The only dependency is Next.js >= 10.0.5.
 ## Installation
 
 ```shell_script
-yarn add @uploadcare/nextjs-loader
+npm install @uploadcare/nextjs-loader
 ```
 
 ## Configuration
@@ -165,6 +165,8 @@ import Image from 'next/image';
 **Option 4**. Use the [next-image-loader](https://www.npmjs.com/package/next-image-loader) plugin to enable Uploadcare image loader for all images by default
 
 In that case, you may not need the `loader: "custom"` setting in your `next.config.js`.
+
+The plugin doesn't build with Next.js 14 and later. Use Option 3 there.
 
 1. Install [next-image-loader](https://www.npmjs.com/package/next-image-loader) and enable it as described in its README.
 
@@ -295,6 +297,8 @@ import staticImage from 'image.jpg'
   - 71-80 - normal
   - 81-88 - better
   - 89-100 - best
+
+- In development mode, Next.js 16 warns about `quality` values that aren't listed in `images.qualities` (`[75]` by default). The loader applies them anyway. To remove the warning, list the values you use in your `next.config.js`, e.g. `images: { qualities: [75, 80] }`.
 
 - If you use [signed URLs][docs-signed-urls], the token's ACL has to cover transformed images, e.g. `/:uuid/*`. The loader adds image operations to the path, so the CDN rejects tokens issued for the original file only.
 

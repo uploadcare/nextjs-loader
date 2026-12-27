@@ -26,7 +26,7 @@ describe('UploadcareImage', () => {
         src={src}
         width={500}
         height={500}
-        quality={80}
+        quality={75}
         alt="Test image"
         // Necessary because lazy-loading causes a placeholder image render first.
         loading="eager"
@@ -47,7 +47,7 @@ describe('UploadcareImage', () => {
         src={src}
         width={500}
         height={500}
-        quality={80}
+        quality={75}
         // Necessary because lazy-loading causes a placeholder image render first.
         loading="eager"
       />
