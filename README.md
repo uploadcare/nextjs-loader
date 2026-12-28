@@ -238,6 +238,8 @@ function getBlurDataURL(
 ): Promise<string>
 ```
 
+The promise rejects if the image can't be loaded, so a missing image fails the build. Catch the error if you'd rather render the page without the placeholder.
+
 Usage example:
 
 ```tsx
