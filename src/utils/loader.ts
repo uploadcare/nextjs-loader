@@ -1,5 +1,11 @@
 import { ImageLoaderProps } from 'next/image';
 import {
+  joinModifiers,
+  normalizeModifiers,
+  tinyBuild,
+  tinyParse
+} from './cdn-url';
+import {
   DEFAULT_CDN_DOMAIN,
   DEFAULT_PARAMS,
   NOT_PROCESSED_EXTENSIONS,
@@ -10,7 +16,6 @@ import {
   generateCustomProxyEndpoint,
   generateDefaultProxyEndpoint,
   getExtension,
-  getFilename,
   getMaxResizeWidth,
   getRequestedFormatFromParams,
   isCdnUrl,
@@ -66,8 +71,7 @@ export function uploadcareLoader({
     }
   }
 
-  const filename = getFilename(src);
-  const extension = getExtension(filename);
+  const extension = getExtension(src);
 
   // Some extensions are not processed by Uploadcare, e.g. SVG.
   if (NOT_PROCESSED_EXTENSIONS.includes(extension)) {
@@ -98,11 +102,14 @@ export function uploadcareLoader({
     formatOverrideParams
   );
 
-  const apiParamsString = '/-/' + params.join('/-/') + '/';
+  const modifiers = normalizeModifiers(params.join('/-/'));
 
   if (isImageOnCdn) {
-    const withoutFilename = src.slice(0, -filename.length - 1);
-    return `${withoutFilename}${apiParamsString}${filename}`;
+    const file = tinyParse(src);
+    return tinyBuild({
+      ...file,
+      modifiers: joinModifiers(file.modifiers, modifiers)
+    });
   }
 
   // Production mode; local image.
@@ -117,8 +124,8 @@ export function uploadcareLoader({
       return src;
     }
 
-    return `${proxy}${apiParamsString}${basePath}${src}`;
+    return `${proxy}/${modifiers}${basePath}${src}`;
   }
 
-  return `${proxy}${apiParamsString}${src}`;
+  return `${proxy}/${modifiers}${src}`;
 }

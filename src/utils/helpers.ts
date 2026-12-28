@@ -53,16 +53,12 @@ export function getRequestedFormatFromParams(userParams: string[]): string {
   return 'auto';
 }
 
-export function getExtension(filename: string): string {
-  const [name] = filename.toLowerCase().split(/[?#]/);
-  // Names can have several dots: Next.js turns `logo.svg` into `logo.1be6ab96.svg`.
-  return name.split('.').slice(1).pop() ?? '';
-}
-
-export function getFilename(url: string): string {
+export function getExtension(url: string): string {
   // The query may have slashes too, e.g. in the token of a signed URL.
-  const [path] = url.split('?');
-  return url.substring(1 + path.lastIndexOf('/'));
+  const [path] = url.toLowerCase().split(/[?#]/);
+  const filename = path.slice(1 + path.lastIndexOf('/'));
+  // Names can have several dots: Next.js turns `logo.svg` into `logo.1be6ab96.svg`.
+  return filename.split('.').slice(1).pop() ?? '';
 }
 
 export function trimTrailingSlash(url: string): string {

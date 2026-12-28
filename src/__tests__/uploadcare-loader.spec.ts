@@ -228,6 +228,14 @@ describe('uploadcareLoader', () => {
     removeEnvVar('NODE_ENV');
   });
 
+  test("The loader doesn't process SVG and GIF with a query in the URL", () => {
+    // The token of a signed URL has slashes in it.
+    const src =
+      'https://1s4oyld5dc.s.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/logo.svg?token=exp=1798675200~acl=/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/*~hmac=0a1b2c';
+
+    expect(uploadcareLoader({ src, width: 500 })).toBe(src);
+  });
+
   test('The loader processes images hosted on the default CDN domain properly', () => {
     const src =
       'https://ucarecdn.com/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/vercel.png';
@@ -248,7 +256,8 @@ describe('uploadcareLoader', () => {
   });
 
   test('The loader processes images hosted on a custom CDN domain properly', () => {
-    const src = 'https://cdn.example.com/image.png';
+    const src =
+      'https://cdn.example.com/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/image.png';
 
     addEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY', 'test-public-key');
     addEnvVar('NEXT_PUBLIC_UPLOADCARE_CUSTOM_CDN_DOMAIN', 'cdn.example.com');
@@ -260,7 +269,7 @@ describe('uploadcareLoader', () => {
     });
 
     expect(result).toBe(
-      `https://cdn.example.com/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/normal/image.png`
+      `https://cdn.example.com/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/normal/image.png`
     );
 
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
@@ -279,6 +288,24 @@ describe('uploadcareLoader', () => {
 
     expect(result).toBe(
       'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/normal/vercel.png'
+    );
+  });
+
+  test('The loader accepts a CDN URL without a trailing slash', () => {
+    const src =
+      'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb';
+
+    expect(uploadcareLoader({ src, width: 500 })).toBe(
+      'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/smart/'
+    );
+  });
+
+  test('The loader keeps the operations that a CDN URL already has', () => {
+    const src =
+      'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/crop/300x300/center/vercel.png';
+
+    expect(uploadcareLoader({ src, width: 500 })).toBe(
+      'https://1s4oyld5dc.ucarecd.net/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/crop/300x300/center/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/smart/vercel.png'
     );
   });
 

@@ -10,7 +10,7 @@
     "format": "prettier src/**/*.{ts,tsx} --write",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "build": "tsc --project tsconfig.publish.json && ts-add-module-exports",
+    "build": "tsc --project tsconfig.publish.json && ts-add-module-exports && esbuild src/utils/cdn-url.ts --bundle --platform=node --target=es6 --outfile=build/utils/cdn-url.js",
     "prepare": "husky install || true",
     "release": "shipjs prepare"
   },
@@ -52,7 +52,9 @@
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
+    "@uploadcare/cdn-url": "6.25.1",
     "babel-jest": "^29.3.1",
+    "esbuild": "^0.28.2",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^8.5.0",
     "husky": "^7.0.2",
