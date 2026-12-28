@@ -2,6 +2,7 @@
   "name": "@uploadcare/nextjs-loader",
   "version": "1.0.0",
   "description": "Uploadcare custom image loader for Next.js",
+  "type": "module",
   "main": "./build/index.js",
   "types": "./build/index.d.ts",
   "module": "./build/index.js",
@@ -10,7 +11,7 @@
     "format": "prettier src/**/*.{ts,tsx} --write",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include=src",
-    "build": "tsc --project tsconfig.publish.json && ts-add-module-exports && esbuild src/utils/cdn-url.ts --bundle --platform=node --target=es6 --outfile=build/utils/cdn-url.js",
+    "build": "tsc --project tsconfig.publish.json && esbuild src/utils/cdn-url.ts --bundle --format=esm --target=es6 --outfile=build/utils/cdn-url.js",
     "prepare": "husky install || true",
     "release": "shipjs prepare"
   },
@@ -58,12 +59,11 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shipjs": "0.28.4",
-    "ts-add-module-exports": "^1.0.0",
     "typescript": "5.9.3",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "next": ">=10.0.5",
+    "next": ">=11.1.0",
     "react": ">=17.0.0"
   }
 }

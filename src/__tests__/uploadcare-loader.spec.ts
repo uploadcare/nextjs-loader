@@ -1,7 +1,7 @@
 import { cleanup } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { uploadcareLoader } from '../utils/loader';
-import { addEnvVar, removeEnvVar } from './utils';
+import { uploadcareLoader } from '../utils/loader.js';
+import { addEnvVar, removeEnvVar } from './utils/index.js';
 
 describe('uploadcareLoader', () => {
   beforeEach(() => {
@@ -65,7 +65,7 @@ describe('uploadcareLoader', () => {
 
     // Other tests may have caused the warning already, so load the module anew.
     vi.resetModules();
-    const loader = await import('../utils/loader');
+    const loader = await import('../utils/loader.js');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     for (const src of ['/first.jpg', '/first.jpg', '/second.jpg']) {

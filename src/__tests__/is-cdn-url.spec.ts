@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCdnUrl } from '../utils/helpers';
+import { isCdnUrl } from '../utils/helpers.js';
 
 describe('isCdnUrl', () => {
   it('should return true in cases when provided URL matches provided domain', () => {

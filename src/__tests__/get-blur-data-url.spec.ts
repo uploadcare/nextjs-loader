@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getBlurDataURL } from '../utils/getBlurDataURL';
+import { getBlurDataURL } from '../utils/getBlurDataURL.js';
 
 describe('getBlurDataURL', () => {
   it('should reject if the server responds with an error', async () => {

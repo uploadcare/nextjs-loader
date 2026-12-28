@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertToUploadcareQualityString } from '../utils/helpers';
+import { convertToUploadcareQualityString } from '../utils/helpers.js';
 
 describe('convertToUploadcareQualityString', () => {
   it('should map 1 to lightest', () => {

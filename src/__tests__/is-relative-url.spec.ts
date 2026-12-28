@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRelativeUrl } from '../utils/helpers';
+import { isRelativeUrl } from '../utils/helpers.js';
 
 describe('isRelativeUrl', () => {
   it('should return true when relative URL provided', () => {

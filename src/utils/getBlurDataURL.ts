@@ -1,4 +1,4 @@
-import { uploadcareLoader } from './loader';
+import { uploadcareLoader } from './loader.js';
 
 export async function getBlurDataURL(
   src: string,

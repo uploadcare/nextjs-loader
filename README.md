@@ -32,7 +32,7 @@ Look at the demo [here][demo-link].
 
 ## Dependencies
 
-The only dependency is Next.js >= 10.0.5.
+The only dependency is Next.js >= 11.1.0.
 
 ## Installation
 
@@ -183,11 +183,22 @@ import Image from 'next/image';
 />
 ```
 
+Next.js 13.0–13.4.7 can't use this file directly, because it's an ES module. Create your own loader file there and set `loaderFile` to it. This also works in later versions, for example if you want to change the loader's parameters. Import the loader by its path. If you import it from `@uploadcare/nextjs-loader`, the build can fail.
+
+```js
+// image-loader.js, next to next.config.js
+import uploadcareLoader from './node_modules/@uploadcare/nextjs-loader/build/loader.js';
+
+export default function imageLoader(props) {
+  return uploadcareLoader(props);
+}
+```
+
 **Option 4**. Use the [next-image-loader](https://www.npmjs.com/package/next-image-loader) plugin to enable Uploadcare image loader for all images by default
 
 In that case, you may not need the `loader: "custom"` setting in your `next.config.js`.
 
-The plugin doesn't build with Next.js 14 and later. Use Option 3 there.
+The plugin doesn't build with Next.js 13.4.8 and later. Use Option 3 there.
 
 1. Install [next-image-loader](https://www.npmjs.com/package/next-image-loader) and enable it as described in its README.
 
@@ -197,7 +208,7 @@ and add this code to it:
 ```js
 // image-loader.config.js
 import { imageLoader } from 'next-image-loader/build/image-loader';
-import { uploadcareLoader } from '@uploadcare/nextjs-loader';
+import uploadcareLoader from './node_modules/@uploadcare/nextjs-loader/build/loader.js';
 
 imageLoader.loader = uploadcareLoader;
 ```
@@ -322,6 +333,8 @@ import staticImage from 'image.jpg'
   - 89-100 - best
 
 - In development mode, Next.js 16 warns about `quality` values that aren't listed in `images.qualities` (`[75]` by default). The loader applies them anyway. To remove the warning, list the values you use in your `next.config.js`, e.g. `images: { qualities: [75, 80] }`.
+
+- This package is an ES module, which Jest can't load from `node_modules` by default. If your tests use `next/jest`, add the package to your `next.config.js`: `transpilePackages: ['@uploadcare/nextjs-loader']`. In other Jest setups, change `transformIgnorePatterns` so that Jest transforms the package. Vitest works as is.
 
 - If you use [signed URLs][docs-signed-urls], the token's ACL has to cover transformed images, e.g. `/:uuid/*`. The loader adds image operations to the path, so the CDN rejects tokens issued for the original file only.
 

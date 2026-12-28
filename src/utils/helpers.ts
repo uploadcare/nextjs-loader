@@ -2,7 +2,7 @@ import {
   MAX_OUTPUT_IMAGE_DIMENSION,
   MAX_OUTPUT_JPEG_IMAGE_DIMENSION,
   PROJECT_CDN_DOMAIN
-} from './constants';
+} from './constants.js';
 
 /**
  * Merge transformation parameters from `a` and `b`, so that `b` parameters have higher priority.

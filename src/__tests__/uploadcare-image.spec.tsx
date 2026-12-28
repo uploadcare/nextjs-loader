@@ -4,8 +4,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { UploadcareImage } from '../components/UploadcareImage';
-import { addEnvVar, removeEnvVar } from './utils';
+import { UploadcareImage } from '../components/UploadcareImage.js';
+import { addEnvVar, removeEnvVar } from './utils/index.js';
 
 describe('UploadcareImage', () => {
   beforeEach(() => {

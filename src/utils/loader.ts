@@ -1,16 +1,16 @@
-import { ImageLoaderProps } from 'next/image';
+import { ImageLoaderProps } from 'next/image.js';
 import {
   joinModifiers,
   normalizeModifiers,
   tinyBuild,
   tinyParse
-} from './cdn-url';
+} from './cdn-url.js';
 import {
   DEFAULT_CDN_DOMAIN,
   DEFAULT_PARAMS,
   NOT_PROCESSED_EXTENSIONS,
   MAX_OUTPUT_IMAGE_DIMENSION
-} from './constants';
+} from './constants.js';
 import {
   convertToUploadcareQualityString,
   generateCustomProxyEndpoint,
@@ -26,7 +26,7 @@ import {
   parseUserParamsString,
   trimTrailingSlash,
   isRelativeUrl
-} from './helpers';
+} from './helpers.js';
 
 // Next.js calls the loader several times for every image.
 let isBaseUrlWarningShown = false;
