@@ -213,6 +213,21 @@ describe('uploadcareLoader', () => {
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
   });
 
+  test("The loader doesn't process statically imported SVG and GIF", () => {
+    addEnvVar('NODE_ENV', 'production');
+    addEnvVar('NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL', 'https://app.example.com');
+
+    // Next.js adds a hash to the names of these files.
+    const src = '/_next/static/media/logo.1be6ab96.svg';
+
+    expect(uploadcareLoader({ src, width: 500 })).toBe(
+      'https://app.example.com/_next/static/media/logo.1be6ab96.svg'
+    );
+
+    removeEnvVar('NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL');
+    removeEnvVar('NODE_ENV');
+  });
+
   test('The loader processes images hosted on the default CDN domain properly', () => {
     const src =
       'https://ucarecdn.com/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/vercel.png';
@@ -376,5 +391,29 @@ describe('uploadcareLoader', () => {
 
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_TRANSFORMATION_PARAMETERS');
+  });
+
+  test('The loader recognizes a JPEG with several dots in its name', () => {
+    addEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY', 'test-public-key');
+
+    const src = 'https://example.com/my.photo.jpg';
+
+    expect(uploadcareLoader({ src, width: 9999 })).toBe(
+      'https://test-public-key.ucr.io/-/format/jpeg/-/stretch/off/-/progressive/yes/-/resize/5000x/-/quality/smart/https://example.com/my.photo.jpg'
+    );
+
+    removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
+  });
+
+  test("The loader doesn't take a name without dots for an extension", () => {
+    addEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY', 'test-public-key');
+
+    const src = 'https://example.com/avatar/svg';
+
+    expect(uploadcareLoader({ src, width: 500 })).toBe(
+      'https://test-public-key.ucr.io/-/format/auto/-/stretch/off/-/progressive/yes/-/resize/500x/-/quality/smart/https://example.com/avatar/svg'
+    );
+
+    removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
   });
 });

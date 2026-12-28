@@ -54,7 +54,9 @@ export function getRequestedFormatFromParams(userParams: string[]): string {
 }
 
 export function getExtension(filename: string): string {
-  return filename.toLowerCase().split('?')[0].split('#')[0].split('.')[1];
+  const [name] = filename.toLowerCase().split(/[?#]/);
+  // Names can have several dots: Next.js turns `logo.svg` into `logo.1be6ab96.svg`.
+  return name.split('.').slice(1).pop() ?? '';
 }
 
 export function getFilename(url: string): string {
