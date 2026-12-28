@@ -108,20 +108,14 @@ Images on your [project's subdomain][docs-cdn-domains], such as `https://1s4oyld
 
 Every Vercel preview has its own domain, and the proxy only downloads images from domains you allowed. So set `NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL` in your [Vercel project settings][vercel-env], for the Production environment only, instead of in `.env`. Previews then serve local images as they are, without optimization. Other images work as usual.
 
-To optimize local images in previews too:
+Images that you upload to Uploadcare and use by their CDN URL are optimized in every preview.
 
-1. Ask [Uploadcare support](mailto:help@uploadcare.com) to allow the domains of your previews for the proxy, because the dashboard doesn't accept wildcards like `*.vercel.app`. Keep in mind that this wildcard lets any site on Vercel use your proxy.
-2. Turn off [Deployment Protection][vercel-protection] for previews. New projects have it on, and the proxy can't get past it.
-3. Add the domain of the preview to `.env`. In production, the value from the project settings has priority.
+To optimize local images too, use one branch with a fixed domain, for example `staging`:
 
-   ```ini
-   # .env
-   NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL="https://$VERCEL_URL"
-   ```
-
-   Don't use `env` in `next.config.js` for this. In the Pages Router, `UploadcareImage` doesn't get that value on the server. If you run production builds on your computer, set the base URL in `.env.local`, because `VERCEL_URL` is empty there.
-
-The proxy saves images to your Uploadcare project, so every preview adds its own copies.
+1. [Assign a domain to the branch][vercel-branch-domain] in Vercel, for example `staging.your-domain.com`.
+2. Allow this domain for the proxy in the Uploadcare dashboard.
+3. In the Vercel project settings, set `NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL` to this domain for the Preview environment, limited to that branch.
+4. Make sure [Deployment Protection][vercel-protection] doesn't cover the domain, because the proxy can't get past it. New projects protect their previews.
 
 ## Usage
 
@@ -362,6 +356,7 @@ Next checks whether the image url which loader generates has the exact value whi
 [docs-cdn-domains]: https://uploadcare.com/docs/delivery/cdn/
 [docs-signed-urls]: https://uploadcare.com/docs/security/secure-delivery/
 [vercel-env]: https://vercel.com/docs/environment-variables
+[vercel-branch-domain]: https://vercel.com/docs/domains/working-with-domains/assign-domain-to-a-git-branch
 [vercel-protection]: https://vercel.com/docs/deployment-protection
 [last-next-12-release]: https://github.com/uploadcare/nextjs-loader/tree/v0.4.0
 [loader-file]: https://nextjs.org/docs/api-reference/next/image#loader-configuration
