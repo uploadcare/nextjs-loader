@@ -7,20 +7,19 @@
     "build": "next build",
     "build:ci": "NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL=$URL NODE_ENV=production next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@uploadcare/nextjs-loader": "link:../",
-    "next": "^13.0.4",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "yarn": "^1.22.18"
+    "@uploadcare/nextjs-loader": "file:..",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^17.0.40",
-    "@types/react": "^18.0.25",
-    "eslint": "^8.17.0",
-    "eslint-config-next": "^13.0.4",
-    "typescript": "^4.7.3"
+    "@types/node": "^24",
+    "@types/react": "^19.3.4",
+    "eslint": "^10",
+    "eslint-config-next": "^16.5.3",
+    "typescript": "^5.9.3"
   }
 }

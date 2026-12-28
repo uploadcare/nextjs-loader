@@ -1,7 +1,8 @@
 import {
   MAX_OUTPUT_IMAGE_DIMENSION,
-  MAX_OUTPUT_JPEG_IMAGE_DIMENSION
-} from './constants';
+  MAX_OUTPUT_JPEG_IMAGE_DIMENSION,
+  PROJECT_CDN_DOMAIN
+} from './constants.js';
 
 /**
  * Merge transformation parameters from `a` and `b`, so that `b` parameters have higher priority.
@@ -52,12 +53,12 @@ export function getRequestedFormatFromParams(userParams: string[]): string {
   return 'auto';
 }
 
-export function getExtension(filename: string): string {
-  return filename.toLowerCase().split('?')[0].split('#')[0].split('.')[1];
-}
-
-export function getFilename(url: string): string {
-  return url.substring(1 + url.lastIndexOf('/'));
+export function getExtension(url: string): string {
+  // The query may have slashes too, e.g. in the token of a signed URL.
+  const [path] = url.toLowerCase().split(/[?#]/);
+  const filename = path.slice(1 + path.lastIndexOf('/'));
+  // Names can have several dots: Next.js turns `logo.svg` into `logo.1be6ab96.svg`.
+  return filename.split('.').slice(1).pop() ?? '';
 }
 
 export function trimTrailingSlash(url: string): string {
@@ -110,7 +111,10 @@ export function generateDefaultProxyEndpoint(publicKey: string | null): string {
 }
 
 export function generateCustomProxyEndpoint(customProxyDomain: string): string {
-  return `https://${customProxyDomain}`;
+  // v1.0.0 always added `.ucr.io`, so a bare name has to keep working.
+  return customProxyDomain.includes('.')
+    ? `https://${customProxyDomain}`
+    : generateDefaultProxyEndpoint(customProxyDomain);
 }
 
 function isProtocolRelativeUrl(url: string): boolean {
@@ -125,7 +129,10 @@ export function isCdnUrl(url: string, cdnDomain: string): boolean {
   if (isRelativeUrl(url)) {
     return false;
   }
-  return new URL(url).hostname === cdnDomain.trim();
+  const { hostname } = new URL(url);
+  return (
+    hostname === cdnDomain.trim() || hostname.endsWith(`.${PROJECT_CDN_DOMAIN}`)
+  );
 }
 
 export function isProduction(): boolean {

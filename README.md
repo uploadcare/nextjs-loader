@@ -32,12 +32,12 @@ Look at the demo [here][demo-link].
 
 ## Dependencies
 
-The only dependency is Next.js >= 10.0.5.
+The only dependency is Next.js >= 11.1.0.
 
 ## Installation
 
 ```shell_script
-yarn add @uploadcare/nextjs-loader
+npm install @uploadcare/nextjs-loader
 ```
 
 ## Configuration
@@ -74,6 +74,8 @@ If you're using a proxy, provide your application's base URL (also whitelisted),
 NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL="https://your-domain.com/"
 ```
 
+If you deploy to Vercel, see [Vercel previews](#vercel-previews) first.
+
 That's it. You may now use `@uploadcare/nextjs-loader` in your app (see [Usage](#usage)).
 
 ---
@@ -84,7 +86,7 @@ Below are optional parameters which you may not need:
 #.env
 # A comma-separated list of transformation parameters. Default: format/auto, stretch/off, progressive/yes
 NEXT_PUBLIC_UPLOADCARE_TRANSFORMATION_PARAMETERS="format/auto, stretch/off, progressive/yes"
-# Uploadcare CDN domain. Default: ucarecdn.com
+# Your custom CDN domain, if you have one. Default: ucarecdn.com
 NEXT_PUBLIC_UPLOADCARE_CUSTOM_CDN_DOMAIN="cdn.example.com"
 ```
 
@@ -98,7 +100,22 @@ NEXT_PUBLIC_UPLOADCARE_TRANSFORMATION_PARAMETERS="format/auto, quality/smart_ret
 ```
 
 The default image transformation parameters are `format/auto, stretch/off, progressive/yes`. 
-If `quality` isn't explicitly specified, the plugin will use `quality/smart` by default.
+If you don't set `quality`, the loader uses `quality/smart`: Uploadcare then picks the compression level for each image. Set `quality` only to raise or lower it for a specific image.
+
+Images on your [project's subdomain][docs-cdn-domains], such as `https://1s4oyld5dc.ucarecd.net/:uuid/`, need no configuration. The loader recognizes every `*.ucarecd.net` domain and gets such images directly from the CDN, without the proxy.
+
+### Vercel previews
+
+Every Vercel preview has its own domain, and the proxy only downloads images from domains you allowed. So set `NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL` in your [Vercel project settings][vercel-env], for the Production environment only, instead of in `.env`. Previews then serve local images as they are, without optimization. Other images work as usual.
+
+Images that you upload to Uploadcare and use by their CDN URL are optimized in every preview.
+
+To optimize local images too, use one branch with a fixed domain, for example `staging`:
+
+1. [Assign a domain to the branch][vercel-branch-domain] in Vercel, for example `staging.your-domain.com`.
+2. Allow this domain for the proxy in the Uploadcare dashboard.
+3. In the Vercel project settings, set `NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL` to this domain for the Preview environment, limited to that branch.
+4. Make sure [Deployment Protection][vercel-protection] doesn't cover the domain, because the proxy can't get past it. New projects protect their previews.
 
 ## Usage
 
@@ -113,7 +130,7 @@ import UploadcareImage from '@uploadcare/nextjs-loader';
   height="300"
 />
 ```
-The `UploadcareImage` component supports the same parameters as the Next `Image` component.
+The `UploadcareImage` component supports the same parameters as the Next `Image` component. It works in both Server and Client Components.
 
 **Option 2**. Pass `uploadcareLoader` to the `Image` component:
 
@@ -126,10 +143,11 @@ import { uploadcareLoader } from '@uploadcare/nextjs-loader';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
   loader={uploadcareLoader}
 />
 ```
+
+If you use the App Router, do this in a Client Component (`'use client'`), because Next.js can't pass functions like `loader` from Server Components. In Server Components, use Option 1 or Option 3.
 
 **Option 3 (Next.js v13+ only)**. Use the [`loaderFile` setting][loader-file] to enable Uploadcare image loader for all images by default.
 
@@ -154,13 +172,25 @@ import Image from 'next/image';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
 />
+```
+
+Next.js 13.0–13.4.7 can't use this file directly, because it's an ES module. Create your own loader file there and set `loaderFile` to it. This also works in later versions, for example if you want to change the loader's parameters. Import the loader by its path. If you import it from `@uploadcare/nextjs-loader`, the build can fail.
+
+```js
+// image-loader.js, next to next.config.js
+import uploadcareLoader from './node_modules/@uploadcare/nextjs-loader/build/loader.js';
+
+export default function imageLoader(props) {
+  return uploadcareLoader(props);
+}
 ```
 
 **Option 4**. Use the [next-image-loader](https://www.npmjs.com/package/next-image-loader) plugin to enable Uploadcare image loader for all images by default
 
 In that case, you may not need the `loader: "custom"` setting in your `next.config.js`.
+
+The plugin doesn't build with Next.js 13.4.8 and later. Use Option 3 there.
 
 1. Install [next-image-loader](https://www.npmjs.com/package/next-image-loader) and enable it as described in its README.
 
@@ -170,7 +200,7 @@ and add this code to it:
 ```js
 // image-loader.config.js
 import { imageLoader } from 'next-image-loader/build/image-loader';
-import { uploadcareLoader } from '@uploadcare/nextjs-loader';
+import uploadcareLoader from './node_modules/@uploadcare/nextjs-loader/build/loader.js';
 
 imageLoader.loader = uploadcareLoader;
 ```
@@ -185,7 +215,6 @@ import Image from 'next/image';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
 />
 ```
 
@@ -200,7 +229,6 @@ import anotherLoader from '[another-loader-project-name]';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
   loader={anotherLoader}
 />
 ```
@@ -231,6 +259,8 @@ function getBlurDataURL(
   quality = 1
 ): Promise<string>
 ```
+
+The promise rejects if the image can't be loaded, so a missing image fails the build. Catch the error if you'd rather render the page without the placeholder.
 
 Usage example:
 
@@ -273,7 +303,6 @@ import staticImage from 'image.jpg'
   src={staticImage}
   width="400"
   height="300"
-  quality="80"
   placeholder="blur"
 />
 ```
@@ -291,6 +320,12 @@ import staticImage from 'image.jpg'
   - 71-80 - normal
   - 81-88 - better
   - 89-100 - best
+
+- In development mode, Next.js 16 warns about `quality` values that aren't listed in `images.qualities` (`[75]` by default), but the loader still applies them. `UploadcareImage` doesn't cause this warning. If you set `quality` on the Next.js `Image` component, list the values in your `next.config.js`, e.g. `images: { qualities: [75, 90] }`.
+
+- This package is an ES module, which Jest can't load from `node_modules` by default. If your tests use `next/jest`, add the package to your `next.config.js`: `transpilePackages: ['@uploadcare/nextjs-loader']`. In other Jest setups, change `transformIgnorePatterns` so that Jest transforms the package. Vitest works as is.
+
+- If you use [signed URLs][docs-signed-urls], the token's ACL has to cover transformed images, e.g. `/:uuid/*`. The loader adds image operations to the path, so the CDN rejects tokens issued for the original file only.
 
 ## Known Issues
 
@@ -313,5 +348,10 @@ Next checks whether the image url which loader generates has the exact value whi
 [demo-link]: https://uploadcare-nextjs-loader.netlify.app/
 [uploadcare-transformation-image-compression-docs]: https://uploadcare.com/docs/transformations/image/compression/?utm_source=github&utm_campaign=nextjs-loader
 [docs-custom-proxy-endpoint]: https://uploadcare.com/docs/delivery/proxy/#usage-endpoint
+[docs-cdn-domains]: https://uploadcare.com/docs/delivery/cdn/
+[docs-signed-urls]: https://uploadcare.com/docs/security/secure-delivery/
+[vercel-env]: https://vercel.com/docs/environment-variables
+[vercel-branch-domain]: https://vercel.com/docs/domains/working-with-domains/assign-domain-to-a-git-branch
+[vercel-protection]: https://vercel.com/docs/deployment-protection
 [last-next-12-release]: https://github.com/uploadcare/nextjs-loader/tree/v0.4.0
 [loader-file]: https://nextjs.org/docs/api-reference/next/image#loader-configuration

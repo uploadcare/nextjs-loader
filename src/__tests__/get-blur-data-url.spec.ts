@@ -1,9 +1,20 @@
-/**
- * @jest-environment jsdom
- */
-import { getBlurDataURL } from '../utils/getBlurDataURL';
+import { describe, expect, it, vi } from 'vitest';
+import { getBlurDataURL } from '../utils/getBlurDataURL.js';
 
 describe('getBlurDataURL', () => {
+  it('should reject if the server responds with an error', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce(
+      new Response('<!DOCTYPE html><title>404: Not Found</title>', {
+        status: 404,
+        headers: { 'content-type': 'text/html; charset=UTF-8' }
+      })
+    );
+
+    await expect(
+      getBlurDataURL('https://ucarecdn.com/deleted-file/image.jpg')
+    ).rejects.toThrow('404');
+  });
+
   it('should return low quality image with the specified width', async () => {
     const dataURL = await getBlurDataURL(
       'https://ucarecdn.com/c768f1c2-891a-4f54-8e1e-7242df218b51/pinewatt2Hzmz15wGikunsplash.jpg',

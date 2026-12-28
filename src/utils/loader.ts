@@ -1,15 +1,21 @@
-import { ImageLoaderProps } from 'next/image';
+import { ImageLoaderProps } from 'next/image.js';
+import {
+  joinModifiers,
+  normalizeModifiers,
+  tinyBuild,
+  tinyParse
+} from './cdn-url.js';
 import {
   DEFAULT_CDN_DOMAIN,
   DEFAULT_PARAMS,
   NOT_PROCESSED_EXTENSIONS,
   MAX_OUTPUT_IMAGE_DIMENSION
-} from './constants';
+} from './constants.js';
 import {
   convertToUploadcareQualityString,
+  generateCustomProxyEndpoint,
   generateDefaultProxyEndpoint,
   getExtension,
-  getFilename,
   getMaxResizeWidth,
   getRequestedFormatFromParams,
   isCdnUrl,
@@ -20,7 +26,10 @@ import {
   parseUserParamsString,
   trimTrailingSlash,
   isRelativeUrl
-} from './helpers';
+} from './helpers.js';
+
+// Next.js calls the loader several times for every image.
+let isBaseUrlWarningShown = false;
 
 export function uploadcareLoader({
   src,
@@ -35,7 +44,7 @@ export function uploadcareLoader({
   const customProxyDomain =
     process.env.NEXT_PUBLIC_UPLOADCARE_CUSTOM_PROXY_DOMAIN || null;
   const customProxyEndpoint = customProxyDomain
-    ? generateDefaultProxyEndpoint(customProxyDomain)
+    ? generateCustomProxyEndpoint(customProxyDomain)
     : null;
   const proxyEndpoint =
     customProxyEndpoint || generateDefaultProxyEndpoint(publicKey);
@@ -65,12 +74,11 @@ export function uploadcareLoader({
     }
   }
 
-  const filename = getFilename(src);
-  const extension = getExtension(filename);
+  const extension = getExtension(src);
 
   // Some extensions are not processed by Uploadcare, e.g. SVG.
   if (NOT_PROCESSED_EXTENSIONS.includes(extension)) {
-    return isImageOnCdn ? src : `${basePath}${src}`;
+    return isImageRelative ? `${basePath}${src}` : src;
   }
 
   // Demo: https://ucarecdn.com/a6f8abc8-f92e-460a-b7a1-c5cd70a18cdb/-/format/auto/-/resize/300x/vercel.png
@@ -97,11 +105,14 @@ export function uploadcareLoader({
     formatOverrideParams
   );
 
-  const apiParamsString = '/-/' + params.join('/-/') + '/';
+  const modifiers = normalizeModifiers(params.join('/-/'));
 
   if (isImageOnCdn) {
-    const withoutFilename = src.slice(0, src.lastIndexOf('/'));
-    return `${withoutFilename}${apiParamsString}${filename}`;
+    const file = tinyParse(src);
+    return tinyBuild({
+      ...file,
+      modifiers: joinModifiers(file.modifiers, modifiers)
+    });
   }
 
   // Production mode; local image.
@@ -110,14 +121,17 @@ export function uploadcareLoader({
 
     // Return the relative url AS IS if the base path is not set.
     if (!isBasePathSet) {
-      console.warn(
-        'Env variable "NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL" is not set. You should set it to be able to serve local images.'
-      );
+      if (!isBaseUrlWarningShown) {
+        isBaseUrlWarningShown = true;
+        console.warn(
+          'NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL is not set, so local images are served without optimization. See https://github.com/uploadcare/nextjs-loader#configuration'
+        );
+      }
       return src;
     }
 
-    return `${proxy}${apiParamsString}${basePath}${src}`;
+    return `${proxy}/${modifiers}${basePath}${src}`;
   }
 
-  return `${proxy}${apiParamsString}${src}`;
+  return `${proxy}/${modifiers}${src}`;
 }

@@ -1,5 +1,6 @@
 import type { NextPage, GetStaticProps, InferGetStaticPropsType } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import UploadcareImage, { getBlurDataURL } from '@uploadcare/nextjs-loader';
 import { FC } from 'react';
 import styles from '../styles/Home.module.css';
@@ -135,6 +136,13 @@ const Home: NextPage<InferGetStaticPropsType<typeof getStaticProps>> = ({
         sizes="(max-width: 50rem) 100vw, 50rem"
         className={styles.fullWidthImage}
       />
+      <hr className={styles.hr} />
+      <p>
+        <Link href="/server-component">
+          The same component in a Server Component, with an image from a
+          project&apos;s own CDN subdomain
+        </Link>
+      </p>
       <hr className={styles.hr} />
       Checkout the project documentation on Github{' '}
       <a href="https://github.com/uploadcare/nextjs-loader">
