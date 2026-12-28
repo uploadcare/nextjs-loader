@@ -28,6 +28,9 @@ import {
   isRelativeUrl
 } from './helpers';
 
+// Next.js calls the loader several times for every image.
+let isBaseUrlWarningShown = false;
+
 export function uploadcareLoader({
   src,
   width,
@@ -118,9 +121,12 @@ export function uploadcareLoader({
 
     // Return the relative url AS IS if the base path is not set.
     if (!isBasePathSet) {
-      console.warn(
-        'Env variable "NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL" is not set. You should set it to be able to serve local images.'
-      );
+      if (!isBaseUrlWarningShown) {
+        isBaseUrlWarningShown = true;
+        console.warn(
+          'NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL is not set, so local images are served without optimization. See https://github.com/uploadcare/nextjs-loader#configuration'
+        );
+      }
       return src;
     }
 

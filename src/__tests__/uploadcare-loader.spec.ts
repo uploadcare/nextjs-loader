@@ -1,5 +1,5 @@
 import { cleanup } from '@testing-library/react';
-import { beforeEach, describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { uploadcareLoader } from '../utils/loader';
 import { addEnvVar, removeEnvVar } from './utils';
 
@@ -57,6 +57,24 @@ describe('uploadcareLoader', () => {
 
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_APP_BASE_URL');
     removeEnvVar('NEXT_PUBLIC_UPLOADCARE_PUBLIC_KEY');
+    removeEnvVar('NODE_ENV');
+  });
+
+  test('The loader warns about a missing base URL once, not for every image', async () => {
+    addEnvVar('NODE_ENV', 'production');
+
+    // Other tests may have caused the warning already, so load the module anew.
+    vi.resetModules();
+    const loader = await import('../utils/loader');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    for (const src of ['/first.jpg', '/first.jpg', '/second.jpg']) {
+      expect(loader.uploadcareLoader({ src, width: 500 })).toBe(src);
+    }
+
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    warn.mockRestore();
     removeEnvVar('NODE_ENV');
   });
 
