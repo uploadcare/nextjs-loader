@@ -1,6 +1,4 @@
-/**
- * @jest-environment jsdom
- */
+import { describe, expect, it } from 'vitest';
 import { isCdnUrl } from '../utils/helpers';
 
 describe('isCdnUrl', () => {

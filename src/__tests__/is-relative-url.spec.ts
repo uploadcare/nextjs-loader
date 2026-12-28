@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { isRelativeUrl } from '../utils/helpers';
 
 describe('isRelativeUrl', () => {

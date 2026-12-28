@@ -1,8 +1,9 @@
 /**
- * @jest-environment jsdom
+ * @vitest-environment jsdom
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import React from 'react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { UploadcareImage } from '../components/UploadcareImage';
 import { addEnvVar, removeEnvVar } from './utils';
 

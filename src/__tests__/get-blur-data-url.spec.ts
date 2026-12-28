@@ -1,11 +1,9 @@
-/**
- * @jest-environment jsdom
- */
+import { describe, expect, it, vi } from 'vitest';
 import { getBlurDataURL } from '../utils/getBlurDataURL';
 
 describe('getBlurDataURL', () => {
   it('should reject if the server responds with an error', async () => {
-    jest.spyOn(global, 'fetch').mockResolvedValueOnce(
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce(
       new Response('<!DOCTYPE html><title>404: Not Found</title>', {
         status: 404,
         headers: { 'content-type': 'text/html; charset=UTF-8' }

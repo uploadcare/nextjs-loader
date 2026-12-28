@@ -1,4 +1,5 @@
 import { cleanup } from '@testing-library/react';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { uploadcareLoader } from '../utils/loader';
 import { addEnvVar, removeEnvVar } from './utils';
 
