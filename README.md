@@ -100,7 +100,7 @@ NEXT_PUBLIC_UPLOADCARE_TRANSFORMATION_PARAMETERS="format/auto, quality/smart_ret
 ```
 
 The default image transformation parameters are `format/auto, stretch/off, progressive/yes`. 
-If `quality` isn't explicitly specified, the plugin will use `quality/smart` by default.
+If you don't set `quality`, the loader uses `quality/smart`: Uploadcare then picks the compression level for each image. Set `quality` only to raise or lower it for a specific image.
 
 Images on your [project's subdomain][docs-cdn-domains], such as `https://1s4oyld5dc.ucarecd.net/:uuid/`, need no configuration. The loader recognizes every `*.ucarecd.net` domain and gets such images directly from the CDN, without the proxy.
 
@@ -143,7 +143,6 @@ import { uploadcareLoader } from '@uploadcare/nextjs-loader';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
   loader={uploadcareLoader}
 />
 ```
@@ -173,7 +172,6 @@ import Image from 'next/image';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
 />
 ```
 
@@ -217,7 +215,6 @@ import Image from 'next/image';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
 />
 ```
 
@@ -232,7 +229,6 @@ import anotherLoader from '[another-loader-project-name]';
   src="https://your-domain/image.jpg"
   width="400"
   height="300"
-  quality="80"
   loader={anotherLoader}
 />
 ```
@@ -307,7 +303,6 @@ import staticImage from 'image.jpg'
   src={staticImage}
   width="400"
   height="300"
-  quality="80"
   placeholder="blur"
 />
 ```
@@ -326,7 +321,7 @@ import staticImage from 'image.jpg'
   - 81-88 - better
   - 89-100 - best
 
-- In development mode, Next.js 16 warns about `quality` values that aren't listed in `images.qualities` (`[75]` by default). The loader applies them anyway. To remove the warning, list the values you use in your `next.config.js`, e.g. `images: { qualities: [75, 80] }`.
+- In development mode, Next.js 16 warns about `quality` values that aren't listed in `images.qualities` (`[75]` by default), but the loader still applies them. `UploadcareImage` doesn't cause this warning. If you set `quality` on the Next.js `Image` component, list the values in your `next.config.js`, e.g. `images: { qualities: [75, 90] }`.
 
 - This package is an ES module, which Jest can't load from `node_modules` by default. If your tests use `next/jest`, add the package to your `next.config.js`: `transpilePackages: ['@uploadcare/nextjs-loader']`. In other Jest setups, change `transformIgnorePatterns` so that Jest transforms the package. Vitest works as is.
 
